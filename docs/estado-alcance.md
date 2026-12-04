@@ -4,7 +4,7 @@ Qué está terminado y qué falta, punto por punto, contra el alcance comprometi
 en la [propuesta](../proposal.md) y los requisitos del
 [enunciado](enunciado.md).
 
-Última revisión: **10/10/2026**.
+Última revisión: **04/12/2026**, sobre el commit `807cc6c` de `main`.
 
 ## Requisitos técnicos
 
@@ -70,7 +70,18 @@ en la [propuesta](../proposal.md) y los requisitos del
 | Álbum | ✅ | ✅ |
 | Canción | ✅ | ✅ |
 | Reseña | ✅ | ✅ |
-| Plan de membresía | ⚠️ Lectura + cambio de precio | ⚠️ Pestaña "Planes" del panel de administración: solo lista los planes y cambia el precio del Pro. Desde el 12/10 no hay alta, baja ni cambio de nombre o descripción (los dos planes los crea el seed), así que ya no es un CRUD completo como figura en la propuesta |
+| Plan de membresía | ✅ Acotado por decisión del equipo: lectura + cambio de precio | ✅ Pestaña "Planes" del panel de administración: lista los planes y cambia el precio del Pro |
+
+> **Plan de membresía: alcance acotado a propósito.** Desde el 12/10 no hay alta,
+> baja ni cambio de nombre o descripción de un plan, y el equipo decidió
+> mantenerlo así (ver [decisiones tomadas](minutas.md#decisiones-tomadas)). Los
+> dos planes, Free y Pro, los crea el seed y el sistema depende de ellos: el pago
+> busca el plan Pro por su nombre, `/pro` está armada para mostrar esos dos y la
+> membresía es un pago único sin variantes. Un plan creado o renombrado desde el
+> panel no tendría dónde mostrarse ni cómo venderse, y borrar uno rompería la
+> venta y el historial de pagos. Lo que sí tiene sentido modificar es el precio,
+> y eso es lo que quedó. La aclaración figura también en la
+> [propuesta](../proposal.md#alcance-mínimo).
 
 ### Listados con filtro y detalle
 
@@ -113,12 +124,12 @@ anterior, que es lo que pide la cátedra.
 | Propuesta actualizada | X | ✅ |
 | Links a los PR | X | ✅ [tracking.md](tracking.md) y [propuesta](../proposal.md#pull-requests) |
 | Instrucciones de instalación | X | ✅ [README del proyecto](../README.md) |
-| Minutas de reunión y avance | X | ⚠️ [minutas.md](minutas.md) — faltan las reuniones anteriores al 09/09 |
+| Minutas de reunión y avance | X | ✅ [minutas.md](minutas.md): registro de avances, decisiones y minutas desde julio hasta el 04/12 |
 | Tracking de features, bugs e issues | X | ✅ [tracking.md](tracking.md) |
-| Documentación de la API | Aprobación | ❌ |
-| Evidencia de ejecución de tests | Aprobación | ❌ |
-| Video demo | Aprobación | ❌ |
-| Deploy y credenciales | Aprobación | ❌ |
+| Documentación de la API | Aprobación | ✅ [api.md](api.md): todos los endpoints, con acceso, cuerpo, filtros y códigos de estado |
+| Evidencia de ejecución de tests | Aprobación | ✅ [evidencia-tests.md](evidencia-tests.md): 116 tests en 18 archivos, sin fallas (04/12) |
+| Video demo | Aprobación | ❌ Pendiente de grabar |
+| Deploy y credenciales | Aprobación | ✅ [deploy.md](deploy.md): frontend en Vercel, API en Render y MySQL cloud. Las credenciales de producción (admin y comprador de prueba de MercadoPago) se entregan a la cátedra por privado, no en el repositorio público |
 
 ## Deuda conocida
 
