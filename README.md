@@ -10,6 +10,7 @@ Trabajo práctico de **Desarrollo de Software** — UTN FRRo, 2026.
 | | |
 |:-|:-|
 | **Integrantes** | 55117 Gallo, Santino · 54507 Esterri, Juan Ignacio · 55037 Siena, Santiago |
+| **Aplicación publicada** | <https://musicboxd-sepia.vercel.app> (API en <https://dsw-tp.onrender.com/api>, ver [deploy](docs/deploy.md)) |
 | **Propuesta aprobada** | [`proposal.md`](proposal.md) |
 | **Documentación** | [`docs/`](docs/README.md) |
 | **Enunciado de la cátedra** | [`docs/enunciado.md`](docs/enunciado.md) |
@@ -97,7 +98,9 @@ La aplicación queda en `http://localhost:5173`.
 ### Credenciales del administrador
 
 Las crea el seed a partir de las variables `SEED_ADMIN_*` del `.env` del backend.
-Por defecto:
+Estos valores por defecto son **solo para desarrollo local**: la aplicación
+publicada usa otras credenciales, que se entregan a la cátedra por privado (ver
+[deploy](docs/deploy.md#credenciales-de-prueba)). Por defecto:
 
 | Usuario | Email | Contraseña |
 |:-|:-|:-|
@@ -117,6 +120,9 @@ administración, o hacer el upgrade real con la
 | [Estado del alcance](docs/estado-alcance.md) | Qué está terminado y qué falta, punto por punto |
 | [Tracking](docs/tracking.md) | Issues, ramas, pull requests y bugs |
 | [Minutas](docs/minutas.md) | Reuniones, avances y decisiones del equipo |
+| [API](docs/api.md) | Referencia de todos los endpoints |
+| [Evidencia de tests](docs/evidencia-tests.md) | Salida de las suites de tests automáticos |
+| [Deploy y credenciales](docs/deploy.md) | Dónde está publicada la aplicación y con qué cuentas probarla |
 | [README del backend](backend/README.md) | Instalación detallada, arquitectura, seed, autenticación, pagos y modelo de datos |
 | [README del frontend](frontend/README.md) | Estructura, comunicación con la API, sesión y rutas protegidas |
 

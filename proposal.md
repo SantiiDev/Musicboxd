@@ -65,8 +65,22 @@ Regularidad:
 Adicionales para Aprobación
 |Req|Detalle|
 |:-|:-|
-|CRUD |1. CRUD Usuario<br>2. CRUD Artista<br>3. CRUD Género<br>4. CRUD Álbum<br>5. CRUD Reseña<br>6. CRUD Canción<br>7. CRUD Plan de membresía|
+|CRUD |1. CRUD Usuario<br>2. CRUD Artista<br>3. CRUD Género<br>4. CRUD Álbum<br>5. CRUD Reseña<br>6. CRUD Canción<br>7. CRUD Plan de membresía (acotado: ver la aclaración debajo de la tabla)|
 |CUU/Epic|1. **Sistema de Reseñas**: publicar y gestionar calificación y reseña tanto de álbumes como de canciones individuales.<br>2. **Pasarela de Pagos y Membresías**: integración con API de pagos (MercadoPago Checkout Pro) mediante un **pago único** que no vence ni se renueva. Gestión de webhooks para actualizar el plan del usuario a PRO automáticamente. Esto elimina los anuncios en el frontend, habilita la personalización de perfil y desbloquea las estadísticas.<br>3. **Aporte y moderación de catálogo**: un usuario con membresía PRO puede dar de alta artistas, álbumes y canciones, que ingresan en estado `pending`; un usuario ADMIN los revisa y aprueba o rechaza, momento en el cual pasan a ser visibles y reseñables por toda la comunidad.<br>4. **Feed Social y Estadísticas Avanzadas**: generación de timeline global y cálculo de estadísticas analíticas (ej. "Tu año en música", "Géneros más escuchados"). Nota: las estadísticas están bloqueadas para usuarios FREE.|
+
+> **Aclaración sobre el CRUD de Plan de membresía.** El equipo decidió acotarlo a
+> la **consulta** de los planes y la **modificación del precio** del plan Pro, que
+> hace un `ADMIN` desde la pestaña "Planes" del panel de administración. No hay
+> alta, baja ni cambio de nombre o descripción. Los planes son dos y fijos (Free y
+> Pro, los crea el seed): el circuito de pago busca el plan Pro por su nombre, la
+> página `/pro` está armada para mostrar exactamente esos dos, y la membresía es
+> un pago único sin variantes. Un plan nuevo o renombrado no tendría dónde
+> mostrarse ni cómo venderse, y borrar uno rompería la venta y el historial de
+> pagos que cuelga de él. El backend solo expone `GET /api/plans`,
+> `GET /api/plans/:id` y `PATCH /api/plans/:id` (precio mayor a cero, nunca sobre
+> el plan gratuito). El detalle está en las
+> [decisiones tomadas](docs/minutas.md#decisiones-tomadas) y en el
+> [estado del alcance](docs/estado-alcance.md#cruds).
 
 **Relación entre los casos de uso** (requisito de que la data de un CUU sirva de input a otro):
 
@@ -99,7 +113,9 @@ CUU 2 (pago)  →  el usuario pasa a ser PRO
 
 ## Pull requests
 
-Pull requests del desarrollo, todos contra `develop` salvo donde se aclara.
+Pull requests del desarrollo, todos contra `develop` salvo donde se aclara. Desde
+el PR #31 la versión entregada vive en `main`, que es la rama que se publica en
+producción (ver [deploy](docs/deploy.md)).
 Cada uno sale de un issue y lo revisa y mergea Santino Gallo. El estado de cada
 issue y las correcciones de bugs están en
 [`docs/tracking.md`](docs/tracking.md).
@@ -134,6 +150,13 @@ issue y las correcciones de bugs están en
 |[#27](https://github.com/SantiiDev/DSW-TP/pull/27)|`feature/ads-3`|Ajustes de anuncios y los dos tests de la feature|30/09|
 |[#28](https://github.com/SantiiDev/DSW-TP/pull/28)|`feature/admin-panel-improvements`|Buscador en vivo y recargas sin parpadeo en el panel de administración|30/09|
 |[#29](https://github.com/SantiiDev/DSW-TP/pull/29)|`fixissues`|Actualización de la documentación: PR #19 a #28 en esta propuesta, tracking y estado del alcance|03/10|
+|[#30](https://github.com/SantiiDev/DSW-TP/pull/30)|`fixissues-2`|Actualización de la documentación de la entrega|12/10|
+|[#31](https://github.com/SantiiDev/DSW-TP/pull/31)|`develop` → `main`|Merge de la entrega a `main` para el deploy a producción|12/10|
+|[#32](https://github.com/SantiiDev/DSW-TP/pull/32)|`fix/sync-main-into-develop`|Sincroniza `main` con `develop` y descarta el revert del PR #6|12/10|
+|[#33](https://github.com/SantiiDev/DSW-TP/pull/33)|`develop` → `main`|Pago aprobado que no activaba la membresía: `POST /api/payments/sync`|12/10|
+|[#34](https://github.com/SantiiDev/DSW-TP/pull/34)|`fix/hero-static-covers`|Portadas fijas en los Hero de la home y de `/pro`|12/10|
+|[#35](https://github.com/SantiiDev/DSW-TP/pull/35)|`develop` → `main`|Lleva el PR #34 a producción|12/10|
+|[#36](https://github.com/SantiiDev/DSW-TP/pull/36)|`develop` → `main`|Mensaje de confirmación del pago cuando el webhook ya había activado la membresía|12/10|
 
 El PR #5 que aparece en el historial del repositorio pertenece al repositorio
 original `utnfrrodsw/tp`, anterior al fork, y no es trabajo del grupo.
