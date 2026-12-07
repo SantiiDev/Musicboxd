@@ -108,7 +108,7 @@ CUU 2 (pago)  →  el usuario pasa a ser PRO
 |Persistencia|MySQL 8 como servicio externo a la aplicación (no embebido), ORM Sequelize v6. Se trabaja contra una instancia local, acordado con la cátedra; el pasaje a un servicio cloud gestionado no requiere cambios de código, solo del `.env`|
 |Validación|Zod|
 |Autenticación|JWT propio + bcrypt, con 3 niveles de acceso (FREE, PRO, ADMIN)|
-|Pagos|MercadoPago Checkout Pro (sandbox) con webhook de confirmación|
+|Pagos|MercadoPago Checkout Pro con webhook de confirmación: sandbox en desarrollo, cobro real en producción|
 |Testing|Vitest + React Testing Library (frontend), Vitest + Supertest (backend), Playwright (E2E)|
 
 ## Pull requests

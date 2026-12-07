@@ -95,7 +95,7 @@ en la [propuesta](../proposal.md) y los requisitos del
 | CUU | Estado | Detalle |
 |:-|:-:|:-|
 | 1 — Sistema de reseñas (álbumes y canciones) | ✅ | Alta, edición, baja, likes y comentarios |
-| 2 — Pasarela de pagos y membresías | ✅ | Checkout Pro en sandbox, webhook y confirmación al volver. Desde el 22/09 la membresía es un **pago único**: se paga una vez, el acceso no vence y no hay renovación ni baja voluntaria (ver la minuta del 22/09) |
+| 2 — Pasarela de pagos y membresías | ✅ | Checkout Pro (sandbox en desarrollo, cobro real en producción), webhook y confirmación al volver. Desde el 22/09 la membresía es un **pago único**: se paga una vez, el acceso no vence y no hay renovación ni baja voluntaria (ver la minuta del 22/09) |
 | 3 — Aporte y moderación de catálogo | ✅ | Alta en estado `pending` por un `PRO`, aprobación por un `ADMIN` |
 | 4 — Feed social y estadísticas avanzadas | ✅ | **Feed social**: la sección `/reviews` con su toggle Comunidad / Amigos, el seguimiento unidireccional entre usuarios (relación `FOLLOWS`) y el panel "Gente para seguir". Desde el perfil se abren las listas de seguidores y seguidos (con seguir/dejar de seguir en cada fila), el buscador de la barra encuentra álbumes, canciones y usuarios, el autor de cada reseña y comentario lleva a su perfil, y la pestaña "Resumen" muestra la actividad reciente. **Estadísticas avanzadas** ("Tu año en música"): pestaña "Estadísticas" del perfil propio con horas de música calificada, actividad mes a mes, géneros más escuchados, top de artistas y álbumes, décadas y distribución de notas, con selector de año. Salen de `GET /api/reviews/stats/me`, restringido a `PRO`/`ADMIN`; el service además relee el rol de la base para cortar un token viejo de alguien a quien un ADMIN le bajó el rol. Un `FREE` ve una vista previa bloqueada con acceso a `/pro`. Gráficos en SVG propio, sin dependencias nuevas (`core/components/charts`). |
 
@@ -129,7 +129,7 @@ anterior, que es lo que pide la cátedra.
 | Documentación de la API | Aprobación | ✅ [api.md](api.md): todos los endpoints, con acceso, cuerpo, filtros y códigos de estado |
 | Evidencia de ejecución de tests | Aprobación | ✅ [evidencia-tests.md](evidencia-tests.md): 116 tests en 18 archivos, sin fallas (04/12) |
 | Video demo | Aprobación | ❌ Pendiente de grabar |
-| Deploy y credenciales | Aprobación | ✅ [deploy.md](deploy.md): frontend en Vercel, API en Render y MySQL cloud. Las credenciales de producción (admin y comprador de prueba de MercadoPago) se entregan a la cátedra por privado, no en el repositorio público |
+| Deploy y credenciales | Aprobación | ✅ [deploy.md](deploy.md): frontend en Vercel, API en Render y MySQL cloud. Las credenciales de producción (la cuenta admin) se entregan a la cátedra por privado, no en el repositorio público |
 
 ## Deuda conocida
 
