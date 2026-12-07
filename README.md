@@ -24,7 +24,7 @@ Trabajo práctico de **Desarrollo de Software** — UTN FRRo, 2026.
 | Persistencia | MySQL 8, ORM Sequelize 6 |
 | Validación | Zod |
 | Autenticación | JWT propio + bcrypt, con 3 niveles de acceso (`FREE`, `PRO`, `ADMIN`) |
-| Pagos | MercadoPago Checkout Pro (sandbox) con webhook de confirmación |
+| Pagos | MercadoPago Checkout Pro con webhook de confirmación: sandbox en desarrollo, cobro real en producción |
 
 El repositorio es un monorepo con las dos apps, agnósticas entre sí y comunicadas
 por una API REST:

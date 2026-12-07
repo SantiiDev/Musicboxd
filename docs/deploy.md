@@ -29,14 +29,15 @@ cuentas se puede probar.
 |:-|:-|:-|
 | `ADMIN` | Credenciales entregadas por privado a la cátedra | Panel `/admin`: métricas, usuarios, moderación de aportes, géneros, planes y anuncios |
 | `FREE` | Desde "Registrarse", en la propia aplicación | Ve los anuncios, puede reseñar, comentar y dar "me gusta" |
-| `PRO` | Una cuenta `FREE` que hace el upgrade en `/pro` con el pago de prueba, o a la que un `ADMIN` le cambia el rol | Aportar catálogo, armar listas, estadísticas avanzadas y personalización de perfil |
+| `PRO` | Una cuenta `FREE` a la que el `ADMIN` le cambia el rol desde `/admin` → **Usuarios** | Aportar catálogo, armar listas, estadísticas avanzadas y personalización de perfil |
 
-**Pago en sandbox.** El checkout de MercadoPago está en modo de prueba: no se
-cobra dinero real. Para pagar hay que iniciar sesión en MercadoPago con el
-**usuario comprador de prueba**, que también se entrega por privado, y usar una
-de las
-[tarjetas de prueba](https://www.mercadopago.com.ar/developers/es/docs/checkout-pro/additional-content/your-integrations/test/cards)
-que publica MercadoPago.
+**El pago en producción es real.** El sitio publicado usa el checkout real de
+MercadoPago (`MERCADOPAGO_SANDBOX=false`): pagar en `/pro` cobra dinero de
+verdad, y ahí **no sirven** el usuario comprador ni las tarjetas de prueba. Para
+probar una cuenta `PRO` sin pagar, el `ADMIN` le cambia el rol. El circuito de
+pago con tarjetas de prueba se puede ver corriendo el proyecto en local, donde
+el checkout es el de sandbox (ver
+[Configurar MercadoPago para probarlo](../backend/README.md#configurar-mercadopago-para-probarlo)).
 
 > El usuario `admin` / `Admin1234!` que figura en el
 > [README del proyecto](../README.md#credenciales-del-administrador) es el valor
@@ -52,7 +53,7 @@ flowchart LR
     U[Navegador] -->|HTTPS| V[Vercel<br/>frontend estático]
     U -->|HTTPS + JWT| R[Render<br/>API Express]
     R -->|TLS| D[(MySQL 8<br/>servicio cloud gestionado)]
-    R -->|fetch| MP[MercadoPago<br/>Checkout Pro sandbox]
+    R -->|fetch| MP[MercadoPago<br/>Checkout Pro]
     MP -->|webhook| R
 ```
 
@@ -87,7 +88,8 @@ el `.env`.
 | `DB_HOST`, `DB_PORT`, `DB_USER`, `DB_PASSWORD` | Los del servicio MySQL cloud |
 | `DB_SSL` / `DB_SSL_CA` | `true` y el certificado CA del proveedor |
 | `DB_SYNC` | `false`: las tablas ya están creadas, el arranque no las toca |
-| `MERCADOPAGO_ACCESS_TOKEN` | Access token **de prueba** de la aplicación de MercadoPago |
+| `MERCADOPAGO_ACCESS_TOKEN` | Access token **de producción** (`APP_USR-...`) de la aplicación de MercadoPago |
+| `MERCADOPAGO_SANDBOX` | `false`: abre el checkout real, que cobra de verdad |
 | `MERCADOPAGO_BACK_URL` | `https://musicboxd-sepia.vercel.app/pro/return` |
 | `MERCADOPAGO_NOTIFICATION_URL` | `https://dsw-tp.onrender.com/api/payments/webhook` |
 | `SEED_ADMIN_PASSWORD` | Una contraseña propia, distinta de la de ejemplo |

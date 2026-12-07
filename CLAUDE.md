@@ -65,7 +65,8 @@ quedó a cargo de Siena.
   `dialectOptions.ssl`. Ver "Pasaje a producción" en el README del backend.
 - Validación de entrada: **Zod**, aplicada mediante un middleware antes del controller.
 - Autenticación: JWT propio + bcrypt para el hash de contraseñas.
-- Pasarela de pago: MercadoPago Checkout Pro (sandbox) con webhook. Se le habla con
+- Pasarela de pago: MercadoPago Checkout Pro con webhook, en sandbox en desarrollo y con
+  cobro real en producción (lo decide `MERCADOPAGO_SANDBOX`). Se le habla con
   `fetch` (viene con Node), sin el SDK: son dos llamadas y así se ve qué se manda.
   La membresía Pro es un **pago único**: se paga una vez, el acceso no vence y no
   hay renovación ni baja voluntaria. Es lo que hace Checkout Pro, que es el producto
