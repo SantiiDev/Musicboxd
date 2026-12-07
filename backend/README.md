@@ -993,6 +993,22 @@ la app publicada mostraría ingresos que nunca se cobraron.
 `auto_return` solo se le manda a MercadoPago si la URL de retorno es pública:
 con un `localhost` rechaza la preference entera.
 
+### Cobrar de verdad (producción)
+
+Por defecto el checkout es el de prueba (`MERCADOPAGO_SANDBOX=true`). Para cobrar
+de verdad cambian tres cosas en las variables del servidor, y el código no:
+
+```
+MERCADOPAGO_ACCESS_TOKEN=APP_USR-...   # access token de PRODUCCIÓN de la app
+MERCADOPAGO_SANDBOX=false
+MERCADOPAGO_NOTIFICATION_URL=https://<api pública>/api/payments/webhook
+```
+
+Hace falta `MERCADOPAGO_SANDBOX` además del token porque MercadoPago devuelve
+los dos links (`init_point`, el real, y `sandbox_init_point`, el de prueba) con
+cualquier credencial. Con un token de producción y el flag en `true`, el usuario
+terminaría en el checkout de prueba.
+
 ## Modelo de datos
 
 Dieciocho tablas. Las diez primeras salen del pasaje a tablas del DER original:
