@@ -94,13 +94,14 @@ Los títulos son los de las ramas que salieron de cada issue.
 Lo que falta del alcance y todavía no tiene issue. El detalle de cada uno está en
 [estado-alcance.md](estado-alcance.md).
 
-| Ítem | Responsable propuesto | Prioridad |
+| Ítem | Responsable propuesto | Estado |
 |:-|:-|:-|
-| Documentación de la API | Santiago Siena | Alta (aprobación) |
-| Evidencia de ejecución de los tests automáticos | Juan Ignacio Esterri | Alta (aprobación) |
-| Video demo de la aplicación | Santiago Siena | Alta (aprobación) |
-| Deploy y credenciales de la app publicada | Santino Gallo | Alta (aprobación) |
-| Merge de la entrega (`develop` → `main`) y apertura de los issues faltantes | Santino Gallo | Alta (regularidad) |
+| Documentación de la API | Santiago Siena | ✅ Hecho: [api.md](api.md) |
+| Evidencia de ejecución de los tests automáticos | Juan Ignacio Esterri | ✅ Hecho: [evidencia-tests.md](evidencia-tests.md) |
+| Video demo de la aplicación | Santiago Siena | Pendiente |
+| Deploy y credenciales de la app publicada | Santino Gallo | ✅ Deploy hecho (PR #31); documentado en [deploy.md](deploy.md). Falta mandar las credenciales de producción a la cátedra por privado |
+| Merge de la entrega (`develop` → `main`) | Santino Gallo | ✅ Hecho: PR #31 |
+| Apertura de los issues faltantes en el GitHub Project | Santino Gallo | Pendiente |
 
 > **Reparto de lo que queda.** Se asigna así a propósito: el historial de commits
 > está desparejo (ver [Deuda de proceso](#deuda-de-proceso)), y estos entregables
@@ -124,7 +125,8 @@ Lo que falta del alcance y todavía no tiene issue. El detalle de cada uno está
 ## Pull requests
 
 Todos contra `develop`, salvo donde se aclara. Revisados y mergeados por Santino
-Gallo.
+Gallo. Desde el PR #31, los que van `develop` → `main` son los que llevan cada
+corrección a producción.
 
 | PR | Rama | Contenido | Fecha | Autor |
 |:-:|:-|:-|:-:|:-|
@@ -156,6 +158,13 @@ Gallo.
 | [#27](https://github.com/SantiiDev/DSW-TP/pull/27) | `feature/ads-3` | Ajustes sobre los anuncios: intervalo de 20 segundos, rotación que arranca en un anuncio al azar, el anuncio no aparece sobre un modal abierto, vista previa de la imagen en el alta y los dos tests de la feature (`ad.schema` y `AdModal`) | 30/09 | Santiago Siena |
 | [#28](https://github.com/SantiiDev/DSW-TP/pull/28) | `feature/admin-panel-improvements` | Buscador en vivo y recargas sin parpadeo en el panel de administración | 30/09 | Juan Ignacio Esterri |
 | [#29](https://github.com/SantiiDev/DSW-TP/pull/29) | `fixissues` | Actualización de la documentación: los PR #19 a #28 en la propuesta, este archivo y la revisión del estado del alcance | 03/10 | Santiago Siena |
+| [#30](https://github.com/SantiiDev/DSW-TP/pull/30) | `fixissues-2` | Segunda actualización de la documentación de la entrega | 12/10 | Santiago Siena |
+| [#31](https://github.com/SantiiDev/DSW-TP/pull/31) | `develop` → `main` | Merge de la entrega a `main` para el deploy a producción. Incluye las reglas de Vercel para la SPA (`92143b9`) y la revisión de seguridad con el CRUD de Plan acotado al precio (`f2d4479`), que entraron como commits directos a `develop` | 12/10 | Santino Gallo |
+| [#32](https://github.com/SantiiDev/DSW-TP/pull/32) | `fix/sync-main-into-develop` | Trae `main` a `develop` y descarta el revert del PR #6, para que las dos ramas compartan historia | 12/10 | Santino Gallo |
+| [#33](https://github.com/SantiiDev/DSW-TP/pull/33) | `develop` → `main` | Un pago aprobado no activaba la membresía si el usuario no volvía al sitio: `POST /api/payments/sync` | 12/10 | Santino Gallo |
+| [#34](https://github.com/SantiiDev/DSW-TP/pull/34) | `fix/hero-static-covers` | Portadas fijas en los Hero de la home y de `/pro`, en vez de los álbumes más reseñados | 12/10 | Santino Gallo |
+| [#35](https://github.com/SantiiDev/DSW-TP/pull/35) | `develop` → `main` | Lleva el PR #34 a producción | 12/10 | Santino Gallo |
+| [#36](https://github.com/SantiiDev/DSW-TP/pull/36) | `develop` → `main` | Mensaje de confirmación del pago cuando el webhook ya había activado la membresía | 12/10 | Santino Gallo |
 
 > Las ramas `custom-lists`, `fixed-list` y `fixed-list2` se borraron después de
 > mergearse, así que el trabajo se sigue por su pull request y no por la rama.
@@ -191,7 +200,7 @@ Gallo.
 | Revisión de seguridad: sin límite de intentos en login/registro/webhook, URLs `javascript:` aceptadas en avatar, banner, portada y anuncios, login con tiempo distinto según si el email existe, comodines de `LIKE` sin escapar y errores 4xx de `express.json()` devueltos como 500 | `rate-limit.ts` propio (sin librerías) y headers de seguridad en `app.ts`; `z.url({ protocol: /^https?$/ })` y `//` rechazado en los enlaces de anuncios; bcrypt contra un hash de relleno; `escapeLike` en todos los filtros; el errorHandler respeta el status 4xx; JWT con algoritmo fijo y `JWT_SECRET` fuerte obligatorio en producción | 12/10 |
 | Valores hardcodeados en el frontend: la URL de Web3Forms, el año del footer, PayPal en las preguntas frecuentes, "Popular Esta Semana" sin ventana de tiempo, topes copiados en varios componentes y colores repetidos en los `.scss` | `VITE_WEB3FORMS_URL`; año calculado; textos corregidos; `MAX_PENDING_PROPOSALS` en `core/utils/catalogRules.ts` y `MIN/MAX_RELEASE_YEAR` en `album/models/Album.ts`; `$color-star`, `$color-warning`, `$color-amber` y `$color-placeholder` en `_variable.scss` | 12/10 |
 | Las portadas de fondo de los Hero de la home y de `/pro` salían de la API (los álbumes más reseñados) y en producción, sin reseñas, mostraban los primeros álbumes por orden alfabético | Se volvió a las seis imágenes fijas de `public/images`, elegidas a mano: son decoración y no un dato de negocio. Se eliminó `FloatingCovers`, que quedaba sin uso | 12/10 |
-| La pestaña "Planes" del panel permitía crear, borrar y renombrar planes, y eso rompía la venta: el sistema busca el plan Pro por su nombre y `/pro` solo sabe mostrar Free y Pro | Se dejó solo el cambio de precio del plan pago: el backend quitó `POST` y `DELETE /api/plans`, el `PATCH` acepta únicamente `amount` (mayor a cero) y rechaza tocar el plan gratuito; el panel lista los planes y muestra solo "Cambiar precio" en el Pro. **Pendiente de decisión del equipo:** la propuesta compromete un CRUD completo de Plan de membresía | 12/10 |
+| La pestaña "Planes" del panel permitía crear, borrar y renombrar planes, y eso rompía la venta: el sistema busca el plan Pro por su nombre y `/pro` solo sabe mostrar Free y Pro | Se dejó solo el cambio de precio del plan pago: el backend quitó `POST` y `DELETE /api/plans`, el `PATCH` acepta únicamente `amount` (mayor a cero) y rechaza tocar el plan gratuito; el panel lista los planes y muestra solo "Cambiar precio" en el Pro. El 04/12 el equipo decidió mantenerlo así: la aclaración está en la [propuesta](../proposal.md#alcance-mínimo) y en las [decisiones tomadas](minutas.md#decisiones-tomadas) | 12/10 |
 | Un pago aprobado en MercadoPago no activaba la membresía si el usuario no volvía al sitio: en local no llega el webhook y, con la URL de retorno en `localhost`, el checkout no siempre ofrece volver. Además, ese usuario podía pagar de nuevo | `POST /api/payments/sync` busca en MercadoPago los pagos aprobados con la referencia `<id_user>:<id_plan>` del usuario logueado y los confirma con el mismo `confirmPayment`; `/pro` lo llama solo para un usuario que no es Pro, y el checkout lo corre antes de armar una orden nueva | 12/10 |
 
 ## Deuda de proceso
@@ -226,16 +235,27 @@ trazabilidad del trabajo:
   `12fdf81` ("Fix error load") y `da1b944` ("Fix css errors"), los dos del 30/09.
   Mismo caso que los anteriores: son correcciones, pero tendrían que haber salido
   por una rama.
-- **`main` está 81 commits atrás de `develop`** (54 sin contar los merges),
-  medido el 10/10/2026 sobre las ramas de GitHub con
-  `git rev-list --count origin/main..origin/develop`. La entrega de regularidad
-  tiene que salir de un merge de `develop` a `main`.
+- ~~**`main` está 81 commits atrás de `develop`**~~ **Resuelto el 12/10** con el
+  PR #31 (`develop` → `main`) y el PR #32, que trajo `main` de vuelta a
+  `develop` y descartó el revert del PR #6.
+- **Después del merge a `main` entraron commits directos a las dos ramas.** A
+  `develop`: `92143b9` (reglas de Vercel), `f2d4479` (revisión de seguridad y
+  CRUD de Plan acotado al precio, 91 archivos), `7d9b7b0` y `767e80c` (pagos);
+  todos llegaron después a `main` por los PR #31, #33 y #36. A `main`, sin pasar
+  por `develop`: `665885f`, `62a094f`, `fa1a76a`, `de0eb05`, `0d12521` y
+  `807cc6c` (12/10 al 14/10: configuración, diseño responsive, cabeceras de
+  Vercel, SEO y la imagen del DER). Por eso hoy `main` está **10 commits
+  adelante de `develop`**; antes de seguir trabajando hay que traer `main` a
+  `develop`, como se hizo en el PR #32.
 - **La carga de trabajo está repartida de forma despareja** en el historial: de
   los 72 commits del desarrollo (sin contar merges ni el historial heredado del
   fork), 44 son de Santino Gallo, 18 de Juan Ignacio Esterri y 10 de Santiago
   Siena. La cátedra evalúa la participación de cada integrante, así que conviene
   repartir lo que falta de manera que el historial lo refleje: ese es el criterio
   con el que se asignaron los [pendientes de abrir](#pendientes-de-abrir).
+
+  > **Medición al 04/12/2026**, sobre `main`: 89 commits, de los que 58 son de
+  > Santino Gallo, 18 de Juan Ignacio Esterri y 13 de Santiago Siena.
 
   > Medición al 03/10/2026. La cifra anterior (56 commits: 37 / 11 / 8) era del
   > 24/09 y quedó vieja: entre el 24/09 y el 30/09 entraron los PR #20 al #28 y

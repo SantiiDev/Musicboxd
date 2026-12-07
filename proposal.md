@@ -45,26 +45,9 @@ El detalle del procedimiento, la comparación con Spotify y las limitaciones con
 A partir de ahí, el catálogo crece **desde dentro del sistema**: los usuarios con membresía **Pro** pueden dar de alta nuevos artistas, álbumes y canciones, que quedan en estado pendiente hasta que un administrador los aprueba. De este modo los CRUD de catálogo son operaciones reales sobre tablas propias y siguen siendo casos de uso con valor para el negocio.
 
 ### Modelo
-<img width="1168" height="681" alt="MUSICBOXD_DER" src="https://github.com/user-attachments/assets/ab00d957-3334-4eb3-84e5-903ef95bb7ad" />
+<img width="1511" height="921" alt="MUSICBOXD_DER_TP" src="https://github.com/user-attachments/assets/aa0ff2ae-49ed-46da-90a1-16ec53542ee8" />
 https://drive.google.com/drive/folders/1popRH9AojPdvK1NS7iWrenMltxDe6gXC
 
-> La imagen de arriba es el DER **aprobado con la propuesta**. El modelo tal como está implementado hoy, con los ajustes que se detallan a continuación ya incorporados, está en [`docs/der.md`](docs/der.md): es el mismo diagrama en Mermaid, versionado junto al código para que no se desincronice.
-
-Ajustes sobre el DER original:
-* `USERS.rol` se define como `FREE | PRO | ADMIN`, cubriendo los niveles de acceso del sistema.
-* `USERS` incorpora `url_banner`, `banner_position` y `profile_color` para la **personalización de perfil**, uno de los beneficios de la membresía Pro. `url_banner` guarda la URL de una imagen de portada, con el mismo criterio que `url_avatar` (el proyecto no maneja subida de archivos). `banner_position` (entero de 0 a 100, 50 por defecto) guarda qué franja vertical de esa imagen se ve: el banner es una tira apaisada y casi ninguna foto tiene esa proporción, así que sin este dato el recorte caería siempre en el centro. `profile_color` es un enumerado cerrado (`green | blue | purple | pink | orange | gold`) y no un color libre: así la base nunca guarda estilos escritos por un usuario. Las dos columnas son nulas por defecto. Si la cuenta deja de ser Pro los valores se conservan pero la interfaz no los muestra, así que al volver a pagar el perfil recupera su personalización sin cargarla de nuevo.
-* `ARTIST`, `ALBUMS` y `SONGS` incorporan los atributos `state` (`pending | approved | rejected`) y `created_by`, necesarios para el circuito de aporte de catálogo por parte de usuarios Pro y su moderación por parte de un administrador.
-* `SUBSCRIPTION` incorpora los atributos `end_date` y `state` (`active | cancelled`), que permiten determinar la membresía vigente de un usuario y registrar su baja. La membresía Pro es un **pago único**, así que `end_date` queda siempre en NULL: se conserva igual, porque es lo que permitiría sumar un plan con vigencia acotada sin volver a tocar el modelo.
-* `ALBUMS.average_rating` es un atributo derivado, recalculado al crear, modificar o eliminar una reseña.
-* `REVIEW` incorpora una restricción de unicidad por usuario e ítem: un usuario publica a lo sumo una reseña por álbum y una por canción, con posibilidad de modificarla o eliminarla.
-* `REVIEW` incorpora el atributo `edited_date`, nulo mientras la reseña no se haya modificado desde su publicación. Permite advertir en la interfaz que el contenido fue editado con posterioridad. Se modela como atributo propio y no mediante las columnas de auditoría del ORM porque el proyecto las tiene deshabilitadas: las fechas persistidas son únicamente las previstas en el DER. Las acciones de moderación no lo modifican, ya que no alteran el contenido escrito por el autor.
-* Se agrega la relación N:M **`REVIEW_LIKES`** entre `USERS` y `REVIEW`, para el "me gusta" sobre una reseña ajena. No se modeló como un contador dentro de `REVIEW` porque un contador no registra *quién* reaccionó, y sin ese dato no se puede impedir que un mismo usuario sume varios "me gusta", ni mostrar el estado del botón, ni permitir retirarlo. Al ser una relación N:M, en el pasaje a tablas se materializa como tabla intermedia con clave primaria compuesta `(id_user, id_review)`, con el mismo tratamiento que `GENRES_ALBUMS`.
-* Se agrega la entidad débil **`REVIEW_COMMENTS`**, dependiente de `REVIEW`, para los comentarios sobre una reseña. A diferencia del "me gusta", el comentario tiene atributos propios (`text_comment`, `comment_date`) además de su autor, por lo que constituye una entidad y no una relación. Su existencia depende de la reseña comentada: al eliminarse la reseña se eliminan sus comentarios en cascada. Se le asigna la clave subrogada `id_comment`, con el mismo criterio aplicado en `SONG`, dado que un mismo usuario puede comentar varias veces la misma reseña y por lo tanto `(id_review, id_user)` no identifica unívocamente una fila.
-* Se agrega la relación N:M **`FOLLOWS`** de `USERS` consigo misma, para el seguimiento entre usuarios que alimenta el feed social del CUU 4. Es la única relación **recursiva** del modelo: los dos extremos son la misma entidad, y por eso cada uno lleva su propio rol —`id_follower`, quién sigue, e `id_followed`, a quién sigue—. El seguimiento es **unidireccional** y no requiere que la otra parte lo acepte (mismo criterio que Letterboxd), por lo que la relación no lleva ningún atributo de estado: la fila existe o no existe. En el pasaje a tablas se materializa como tabla intermedia con clave primaria compuesta `(id_follower, id_followed)` —que es además lo que impide seguir dos veces a la misma persona— y el atributo propio `follow_date`, con el mismo tratamiento que `REVIEW_LIKES` y `GENRES_ALBUMS`.
-* Se agrega la entidad **`LISTS`** (colección personal de álbumes o de canciones armada por un usuario) para el alcance adicional voluntario "Listas personalizadas". Es siempre pública, tal como quedó definida en el alcance funcional: no lleva ninguna columna de visibilidad. Incorpora el atributo **`type`** (`album | song`), que dice de qué está hecha la lista: una lista es de álbumes **o** de canciones, nunca de las dos. Sus ítems son una relación N:M que se materializa en **dos** tablas intermedias, **`LIST_ALBUMS`** y **`LIST_SONGS`**, las dos con clave primaria compuesta (`(id_list, id_album)` y `(id_list, id_song)`) y los mismos dos atributos propios: `added_date` y `position`, que le da a la lista un orden propio (lo asigna el service como el siguiente entero libre; no hay pantalla para reordenar a mano). Se agrega además la relación N:M **`LIST_LIKES`** entre `USERS` y `LISTS`, con el mismo argumento que `REVIEW_LIKES`: un contador no registra *quién* reaccionó, y sin ese dato no se puede impedir el doble "me gusta" ni retirarlo. Se materializa con el mismo tratamiento que `REVIEW_LIKES`: tabla intermedia con clave primaria compuesta `(id_list, id_user)` y el atributo propio `liked_date`.
-  * **Por qué dos tablas intermedias y no una sola con `id_album` e `id_song` excluyentes**, como sí hace `REVIEW`. Primero, por el pasaje a tablas: una clave primaria compuesta no admite columnas NULL, así que una tabla única exigiría una clave subrogada más dos índices UNIQUE, un desvío que ninguna otra intermedia del modelo necesita. Segundo, y más importante: con dos tablas, que una lista no pueda mezclar álbumes y canciones **queda garantizado por la estructura** y no por una validación —`type` determina en cuál de las dos se escribe, y la fila mezclada directamente no se puede representar—. En `REVIEW` la exclusión se valida a nivel de fila porque no hay alternativa; acá sí la hay, y se eligió la que no depende de que el código se acuerde de chequear.
-  * **Por qué `type` es una columna** y en `REVIEW` el tipo de ítem no lo es: una reseña apunta a su ítem desde que nace, así que a qué tipo apunta se deduce mirando cuál de los dos ids quedó cargado. Una lista existe antes que sus ítems y puede quedarse vacía si su dueño los saca a todos, con lo cual, sin la columna, una lista vacía perdería su tipo y no se sabría qué se le puede agregar.
-* Se agrega la entidad **`ADS`** (anuncio) para que el beneficio Pro de una "experiencia sin anuncios" tenga sentido: sin un anuncio que ver, ese beneficio no significaba nada. Sus atributos son `title` (único), `description` (nullable), `url_image`, `target_url` (nullable: un anuncio puede ser solo gráfico, sin enlace) y `active`, que permite sacar un anuncio de circulación sin borrarlo. Es la **única entidad sin relaciones** del modelo: un anuncio no pertenece a ningún usuario ni apunta a nada del catálogo, así que no tiene ninguna clave foránea. Por el mismo motivo no lleva `state` ni `created_by`: no es contenido que aporte un usuario `PRO` y pase por moderación, lo carga un `ADMIN`. A quién se le muestra no es un dato de la tabla sino una regla de la aplicación: solo a los usuarios `FREE`.
 
 ## Alcance Funcional
 
@@ -82,8 +65,22 @@ Regularidad:
 Adicionales para Aprobación
 |Req|Detalle|
 |:-|:-|
-|CRUD |1. CRUD Usuario<br>2. CRUD Artista<br>3. CRUD Género<br>4. CRUD Álbum<br>5. CRUD Reseña<br>6. CRUD Canción<br>7. CRUD Plan de membresía|
+|CRUD |1. CRUD Usuario<br>2. CRUD Artista<br>3. CRUD Género<br>4. CRUD Álbum<br>5. CRUD Reseña<br>6. CRUD Canción<br>7. CRUD Plan de membresía (acotado: ver la aclaración debajo de la tabla)|
 |CUU/Epic|1. **Sistema de Reseñas**: publicar y gestionar calificación y reseña tanto de álbumes como de canciones individuales.<br>2. **Pasarela de Pagos y Membresías**: integración con API de pagos (MercadoPago Checkout Pro) mediante un **pago único** que no vence ni se renueva. Gestión de webhooks para actualizar el plan del usuario a PRO automáticamente. Esto elimina los anuncios en el frontend, habilita la personalización de perfil y desbloquea las estadísticas.<br>3. **Aporte y moderación de catálogo**: un usuario con membresía PRO puede dar de alta artistas, álbumes y canciones, que ingresan en estado `pending`; un usuario ADMIN los revisa y aprueba o rechaza, momento en el cual pasan a ser visibles y reseñables por toda la comunidad.<br>4. **Feed Social y Estadísticas Avanzadas**: generación de timeline global y cálculo de estadísticas analíticas (ej. "Tu año en música", "Géneros más escuchados"). Nota: las estadísticas están bloqueadas para usuarios FREE.|
+
+> **Aclaración sobre el CRUD de Plan de membresía.** El equipo decidió acotarlo a
+> la **consulta** de los planes y la **modificación del precio** del plan Pro, que
+> hace un `ADMIN` desde la pestaña "Planes" del panel de administración. No hay
+> alta, baja ni cambio de nombre o descripción. Los planes son dos y fijos (Free y
+> Pro, los crea el seed): el circuito de pago busca el plan Pro por su nombre, la
+> página `/pro` está armada para mostrar exactamente esos dos, y la membresía es
+> un pago único sin variantes. Un plan nuevo o renombrado no tendría dónde
+> mostrarse ni cómo venderse, y borrar uno rompería la venta y el historial de
+> pagos que cuelga de él. El backend solo expone `GET /api/plans`,
+> `GET /api/plans/:id` y `PATCH /api/plans/:id` (precio mayor a cero, nunca sobre
+> el plan gratuito). El detalle está en las
+> [decisiones tomadas](docs/minutas.md#decisiones-tomadas) y en el
+> [estado del alcance](docs/estado-alcance.md#cruds).
 
 **Relación entre los casos de uso** (requisito de que la data de un CUU sirva de input a otro):
 
@@ -116,7 +113,9 @@ CUU 2 (pago)  →  el usuario pasa a ser PRO
 
 ## Pull requests
 
-Pull requests del desarrollo, todos contra `develop` salvo donde se aclara.
+Pull requests del desarrollo, todos contra `develop` salvo donde se aclara. Desde
+el PR #31 la versión entregada vive en `main`, que es la rama que se publica en
+producción (ver [deploy](docs/deploy.md)).
 Cada uno sale de un issue y lo revisa y mergea Santino Gallo. El estado de cada
 issue y las correcciones de bugs están en
 [`docs/tracking.md`](docs/tracking.md).
@@ -151,6 +150,13 @@ issue y las correcciones de bugs están en
 |[#27](https://github.com/SantiiDev/DSW-TP/pull/27)|`feature/ads-3`|Ajustes de anuncios y los dos tests de la feature|30/09|
 |[#28](https://github.com/SantiiDev/DSW-TP/pull/28)|`feature/admin-panel-improvements`|Buscador en vivo y recargas sin parpadeo en el panel de administración|30/09|
 |[#29](https://github.com/SantiiDev/DSW-TP/pull/29)|`fixissues`|Actualización de la documentación: PR #19 a #28 en esta propuesta, tracking y estado del alcance|03/10|
+|[#30](https://github.com/SantiiDev/DSW-TP/pull/30)|`fixissues-2`|Actualización de la documentación de la entrega|12/10|
+|[#31](https://github.com/SantiiDev/DSW-TP/pull/31)|`develop` → `main`|Merge de la entrega a `main` para el deploy a producción|12/10|
+|[#32](https://github.com/SantiiDev/DSW-TP/pull/32)|`fix/sync-main-into-develop`|Sincroniza `main` con `develop` y descarta el revert del PR #6|12/10|
+|[#33](https://github.com/SantiiDev/DSW-TP/pull/33)|`develop` → `main`|Pago aprobado que no activaba la membresía: `POST /api/payments/sync`|12/10|
+|[#34](https://github.com/SantiiDev/DSW-TP/pull/34)|`fix/hero-static-covers`|Portadas fijas en los Hero de la home y de `/pro`|12/10|
+|[#35](https://github.com/SantiiDev/DSW-TP/pull/35)|`develop` → `main`|Lleva el PR #34 a producción|12/10|
+|[#36](https://github.com/SantiiDev/DSW-TP/pull/36)|`develop` → `main`|Mensaje de confirmación del pago cuando el webhook ya había activado la membresía|12/10|
 
 El PR #5 que aparece en el historial del repositorio pertenece al repositorio
 original `utnfrrodsw/tp`, anterior al fork, y no es trabajo del grupo.

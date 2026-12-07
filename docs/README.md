@@ -13,6 +13,10 @@ versionado en el repositorio.
 | [Tracking de features, bugs e issues](tracking.md) | Issues del GitHub Project, ramas, pull requests y estado de cada feature. |
 | [Estado del alcance](estado-alcance.md) | Qué ítems de la propuesta están terminados y cuáles faltan, punto por punto. |
 | [Diagrama de entidad-relación](der.md) | El modelo de datos completo en Mermaid, con las restricciones y el comportamiento ante borrados. |
+| [Documentación de la API](api.md) | Todos los endpoints de la API REST: acceso, cuerpo, filtros, códigos de estado y formato de error. |
+| [Evidencia de ejecución de los tests](evidencia-tests.md) | Salida completa de las tres suites de tests automáticos y qué requisito cubre cada una. |
+| [Deploy y credenciales](deploy.md) | URLs de la aplicación publicada, cuentas de prueba y cómo está armado el deploy. |
+| Video demo | _Pendiente de grabar._ |
 | [Instalación y ejecución](#instalación-y-ejecución) | Cómo levantar el proyecto sin conocer cómo está hecho. |
 | [Enunciado de la cátedra](enunciado.md) | Copia del enunciado original del TP (era el `README.md` del fork). |
 | [FAQ de la cátedra](../FAQ.md) | Preguntas frecuentes publicadas por los docentes. |
@@ -46,8 +50,7 @@ El resumen de los cuatro comandos para arrancar de cero está en el
 ## Modelo de datos
 
 El DER vigente está en [der.md](der.md), en Mermaid. La
-[propuesta](../proposal.md#modelo) tiene la imagen del DER aprobado, junto con
-los ajustes que se le hicieron al modelo original y el motivo de cada uno. La descripción de las
+[propuesta](../proposal.md#modelo) tiene la imagen del DER aprobado. La descripción de las
 tablas ya creadas, las reglas de negocio que viven en el modelo y los desvíos
 respecto del pasaje a tablas están en la sección
 [Modelo de datos](../backend/README.md#modelo-de-datos) del README del backend.
