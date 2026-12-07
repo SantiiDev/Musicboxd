@@ -173,10 +173,11 @@ export const paymentGateway = {
       body: JSON.stringify(body),
     })) as { id?: string; init_point?: string; sandbox_init_point?: string };
 
-    // init_point es el checkout real y sandbox_init_point el de prueba. Con
-    // credenciales de prueba MercadoPago devuelve los dos, y el que corresponde
-    // usar es el de sandbox.
-    const checkoutUrl = data.sandbox_init_point ?? data.init_point;
+    // init_point es el checkout real y sandbox_init_point el de prueba.
+    // MercadoPago devuelve los dos con cualquier credencial, así que cuál usar lo
+    // decide MERCADOPAGO_SANDBOX y no el token. No se cae al otro si falta: un
+    // checkout real abierto por error cobra de verdad.
+    const checkoutUrl = env.mercadopago.sandbox ? data.sandbox_init_point : data.init_point;
 
     if (!data.id || !checkoutUrl) {
       throw new AppError('La pasarela de pago no devolvió un link de checkout.', 502);

@@ -110,6 +110,11 @@ export const env = {
   mercadopago: {
     accessToken: optional('MERCADOPAGO_ACCESS_TOKEN', ''),
     baseUrl: optional('MERCADOPAGO_API_BASE_URL', 'https://api.mercadopago.com'),
+    // Qué checkout se le abre al usuario. MercadoPago devuelve los dos links
+    // (init_point y sandbox_init_point) con cualquier credencial, así que el
+    // token solo no alcanza para saberlo. Por defecto es el de prueba, para que
+    // nadie cobre de verdad sin haberlo pedido; en producción se pone en false.
+    sandbox: bool('MERCADOPAGO_SANDBOX', true),
     // Moneda de los precios. Los planes están en pesos argentinos.
     currency: optional('MERCADOPAGO_CURRENCY', 'ARS'),
     // A dónde vuelve el usuario después de pagar. Es una URL del FRONTEND, no de
